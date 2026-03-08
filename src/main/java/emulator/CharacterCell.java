@@ -1,7 +1,7 @@
 package emulator;
 
 public class CharacterCell {
-    char character;
+    private char character;
     TerminalColour foregroundColour;
     TerminalColour backgroundColour;
     StyleFlag styleFlag;
@@ -13,4 +13,11 @@ public class CharacterCell {
         this.styleFlag = styleFlag;
     }
 
+    public char getCharacter() {
+        return character;
+    }
+
+    public void setCharacter(char character) {
+        this.character = character;
+    }
 }

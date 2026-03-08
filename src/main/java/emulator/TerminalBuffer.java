@@ -7,11 +7,18 @@ public class TerminalBuffer {
     TerminalColour currentForegroundColour;
     TerminalColour currentBackgroundColour;
     StyleFlag currentStyleFlag;
+    CharacterCell[][] screen;
+
+    Integer cursorColumnPos;
+    Integer cursorRowPos;
 
     public TerminalBuffer(int initialWidth, int initialHeight, int initialMaxScrollbackSize) {
         this.screenWidth = initialWidth;
         this.screenHeight = initialHeight;
         this.scrollbackSize = initialMaxScrollbackSize;
+
+        this.cursorColumnPos = 0;
+        this.cursorRowPos = 0;
 
         //Default terminal style settings
         this.currentBackgroundColour = TerminalColour.BLACK;
@@ -19,11 +26,36 @@ public class TerminalBuffer {
         this.currentStyleFlag = StyleFlag.CASUAL;
 
         // Screen setup
-        CharacterCell[][] screen = new CharacterCell[this.screenHeight][this.screenWidth];
+        this.screen = new CharacterCell[this.screenHeight][this.screenWidth];
         for (int row = 0; row < this.screenHeight; row++) {
             for (int col = 0; col < this.screenWidth; col++) {
                 screen[row][col] = new CharacterCell(' ',currentForegroundColour,currentBackgroundColour,currentStyleFlag);
             }
         }
+    }
+
+    public void render() {
+        for (int row = 0; row < screenHeight; row++) {
+            StringBuilder line = new StringBuilder();
+            for (int col = 0; col < screenWidth; col++) {
+                line.append(screen[row][col].getCharacter());
+            }
+            System.out.println(line.toString());
+        }
+    }
+
+    public Position getCursorPosition() {
+        return new Position(cursorRowPos, cursorColumnPos);
+    }
+
+    public void setCursorPosition(int row, int col) {
+        if (row < 0 || row >= screenHeight || col < 0 || col >= screenWidth) {
+            throw new CursorOutOfBoundsException(
+                    "Cursor at (" + row + "," + col + ") is outside bounds: " +
+                            screenWidth + "x" + screenHeight
+            );
+        }
+        cursorRowPos = row;
+        cursorColumnPos = col;
     }
 }

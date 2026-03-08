@@ -6,5 +6,6 @@ public class Main {
         int screenHeight = 15;
         int scrollbackSize = 15;
         TerminalBuffer terminalBuffer = new TerminalBuffer(screenWidth,screenHeight,scrollbackSize);
+        terminalBuffer.render();
     }
 }
