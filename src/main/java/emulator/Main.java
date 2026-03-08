@@ -2,6 +2,9 @@ package emulator;
 
 public class Main {
     public static void main(String[] args) {
-        TerminalBuffer terminalBuffer = new TerminalBuffer();
+        int screenWidth = 15;
+        int screenHeight = 15;
+        int scrollbackSize = 15;
+        TerminalBuffer terminalBuffer = new TerminalBuffer(screenWidth,screenHeight,scrollbackSize);
     }
 }
