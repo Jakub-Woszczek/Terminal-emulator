@@ -2,9 +2,9 @@ package emulator;
 
 public class CharacterCell {
     private char character;
-    TerminalColour foregroundColour;
-    TerminalColour backgroundColour;
-    StyleFlag styleFlag;
+    private final TerminalColour foregroundColour;
+    private final TerminalColour backgroundColour;
+    private final StyleFlag styleFlag;
 
     public CharacterCell(char character, TerminalColour foregroundColour, TerminalColour backgroundColour, StyleFlag styleFlag) {
         this.character = character;
@@ -19,5 +19,14 @@ public class CharacterCell {
 
     public void setCharacter(char character) {
         this.character = character;
+    }
+    public TerminalColour getForegroundColour() {
+        return foregroundColour;
+    }
+    public TerminalColour getBackgroundColour() {
+        return backgroundColour;
+    }
+    public StyleFlag getStyleFlag() {
+        return styleFlag;
     }
 }

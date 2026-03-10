@@ -1,119 +1,52 @@
 package emulator;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-
 public class TerminalBuffer {
-    Integer screenWidth;
-    Integer screenHeight;
-    Integer scrollbackSize;
-    TerminalColour currentForegroundColour;
-    TerminalColour currentBackgroundColour;
-    StyleFlag currentStyleFlag;
-    ArrayList<CharacterCell[]> screen;
-
-    Integer cursorColumnPos;
-    Integer cursorRowPos;
+    Screen screen;
+    Scrollback scrollback;
 
     public TerminalBuffer(int initialWidth, int initialHeight, int initialMaxScrollbackSize) {
-        this.screenWidth = initialWidth;
-        this.screenHeight = initialHeight;
-        this.scrollbackSize = initialMaxScrollbackSize;
-
-        this.cursorColumnPos = 0;
-        this.cursorRowPos = 0;
-
-        //Default terminal style settings
-        this.currentBackgroundColour = TerminalColour.BLACK;
-        this.currentForegroundColour = TerminalColour.WHITE;
-        this.currentStyleFlag = StyleFlag.CASUAL;
-
-        // Screen setup
-        this.screen = new ArrayList<>();
-        for (int rowIndex = 0; rowIndex < this.screenHeight; rowIndex++) {
-            this.screen.add(createEmptyRow());
-        }
+        this.screen = new Screen(initialWidth, initialHeight, TerminalColour.BLACK, TerminalColour.WHITE, StyleFlag.CASUAL);
+        this.scrollback = new Scrollback(initialWidth, initialMaxScrollbackSize);
     }
 
-    public void render() {
-        for (int row = 0; row < screenHeight; row++) {
-            StringBuilder line = new StringBuilder();
-            for (int col = 0; col < screenWidth; col++) {
-                if (row == cursorRowPos && col == cursorColumnPos) {
-                    line.append('@'); // @ as cursor indicator
-                } else {
-                    line.append(screen.get(row)[col].getCharacter());
-                }
-            }
-            System.out.println(line.toString());
-        }
+    // --- Attributes ---
+//    public void setAttributes(TerminalColour fg, TerminalColour bg, StyleFlag style) {
+//        screen.setAttributes(fg, bg, style);
+//    }
 
-        System.out.println("Under cursor: '" + screen.get(cursorRowPos)[cursorColumnPos].getCharacter() + "'");
-    }
+    // --- Cursor ---
+    public Position getCursorPosition()                  { return screen.getCursorPosition(); }
+    public void setCursorPosition(int row, int col)      { screen.setCursorPosition(row, col); }
+    public void moveCursor(CursorDirection direction)    { screen.moveCursor(direction); }
 
-    public Position getCursorPosition() {
-        return new Position(cursorRowPos, cursorColumnPos);
-    }
-
-    public void setCursorPosition(int row, int col) {
-        /*
-          Sets cursor position. Represents user clicking at a specific buffer location.
-         */
-        if (row < 0 || row >= screenHeight || col < 0 || col >= screenWidth) {
-            throw new CursorOutOfBoundsException(
-                    "Cursor at (" + row + "," + col + ") is outside bounds: " +
-                            screenWidth + "x" + screenHeight
-            );
-        }
-        cursorRowPos = row;
-        cursorColumnPos = col;
-    }
-
-    public void moveCursor(CursorDirection direction) {
-        /*
-          Moves cursor one cell in given direction. Represents arrow key movement.
-         */
-        switch (direction) {
-            case UP    -> setCursorPosition(cursorRowPos - 1, cursorColumnPos);
-            case DOWN  -> setCursorPosition(cursorRowPos + 1, cursorColumnPos);
-            case LEFT  -> setCursorPosition(cursorRowPos, cursorColumnPos - 1);
-            case RIGHT -> setCursorPosition(cursorRowPos, cursorColumnPos + 1);
-        }
-    }
-
-    public void writeText(String text) {
-        /*
-        Represents user pasting line of text.
-         */
-        for (char c : text.toCharArray()) {
-            writeChar(c);
-        }
-    }
-
+    // --- Editing ---
     public void writeChar(char c) {
-        /*
-        Represents user typing.
-         */
-        screen.get(cursorRowPos)[cursorColumnPos] = new CharacterCell(c, currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+        CharacterCell[] evicted = screen.writeChar(c);
+        if (evicted != null) scrollback.addLine(evicted);
+    }
+    public void writeText(String text)                   { for (char c : text.toCharArray()) writeChar(c); }
+    public void insertEmptyLine()                        { screen.insertEmptyLine(); }
+//    public void clearScreen()                            { screen.clear(); }
+//    public void clearScreenAndScrollback()               { screen.clear(); scrollback.clear(); }
+//    public void fillLine(int row, char c)                { screen.fillLine(row, c); }
 
-        if (cursorColumnPos == screenWidth - 1) {
-            if (cursorRowPos == screenHeight - 1) {
-                screen.removeFirst();
-                screen.add(createEmptyRow());
-            } else {
-                cursorRowPos++;
-            }
-            cursorColumnPos = 0;
-        } else {
-            cursorColumnPos++;
-        }
+    // --- Content Access: Screen ---
+    public char getChar(int row, int col)                { return screen.getChar(row, col); }
+    public CellAttributes getAttributes(int row, int col){ return screen.getAttributes(row, col); }
+    public String getLine(int row)                       { return screen.getLine(row); }
+    public String getScreenAsString()                    { return screen.getAsString(); }
+
+    // --- Content Access: Scrollback ---
+    public char getCharFromScrollback(int row, int col)                 { return scrollback.getChar(row, col); }
+    public CellAttributes getAttributesFromScrollback(int row, int col) { return scrollback.getAttributes(row, col); }
+    public String getLineFromScrollback(int row)                        { return scrollback.getLine(row); }
+    public String getScrollbackAsString()                               { return scrollback.getAsString(); }
+
+    // --- Content Access: Combined ---
+    public String getAllAsString() {
+        return scrollback.getAsString() + screen.getAsString();
     }
 
-    private CharacterCell[] createEmptyRow() {
-        CharacterCell[] row = new CharacterCell[screenWidth];
-        for (int col = 0; col < screenWidth; col++) {
-            row[col] = new CharacterCell(' ', currentForegroundColour, currentBackgroundColour, currentStyleFlag);
-        }
-        return row;
-    }
+    // --- Render ---
+    public void render()                                 { screen.render(); }
 }
