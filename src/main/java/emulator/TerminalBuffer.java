@@ -1,5 +1,8 @@
 package emulator;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+
 public class TerminalBuffer {
     Integer screenWidth;
     Integer screenHeight;
@@ -7,7 +10,7 @@ public class TerminalBuffer {
     TerminalColour currentForegroundColour;
     TerminalColour currentBackgroundColour;
     StyleFlag currentStyleFlag;
-    CharacterCell[][] screen;
+    ArrayList<CharacterCell[]> screen;
 
     Integer cursorColumnPos;
     Integer cursorRowPos;
@@ -26,11 +29,9 @@ public class TerminalBuffer {
         this.currentStyleFlag = StyleFlag.CASUAL;
 
         // Screen setup
-        this.screen = new CharacterCell[this.screenHeight][this.screenWidth];
-        for (int row = 0; row < this.screenHeight; row++) {
-            for (int col = 0; col < this.screenWidth; col++) {
-                screen[row][col] = new CharacterCell(' ',currentForegroundColour,currentBackgroundColour,currentStyleFlag);
-            }
+        this.screen = new ArrayList<>();
+        for (int rowIndex = 0; rowIndex < this.screenHeight; rowIndex++) {
+            this.screen.add(createEmptyRow());
         }
     }
 
@@ -41,13 +42,13 @@ public class TerminalBuffer {
                 if (row == cursorRowPos && col == cursorColumnPos) {
                     line.append('@'); // @ as cursor indicator
                 } else {
-                    line.append(screen[row][col].getCharacter());
+                    line.append(screen.get(row)[col].getCharacter());
                 }
             }
             System.out.println(line.toString());
         }
 
-        System.out.println("Under cursor: '" + screen[cursorRowPos][cursorColumnPos].getCharacter() + "'");
+        System.out.println("Under cursor: '" + screen.get(cursorRowPos)[cursorColumnPos].getCharacter() + "'");
     }
 
     public Position getCursorPosition() {
@@ -69,20 +70,33 @@ public class TerminalBuffer {
         for (char c : text.toCharArray()) {
             // add char where cursor is
             CharacterCell cell = new CharacterCell(c,currentForegroundColour,currentBackgroundColour,currentStyleFlag);
-            screen[cursorRowPos][cursorColumnPos] = cell;
+            screen.get(cursorRowPos)[cursorColumnPos] = cell;
 
             // Handling cursor to next line, (cursor is at the end of row)
             if (cursorColumnPos == screenWidth - 1) {
                 if (cursorRowPos == screenHeight - 1) {
-                    // Case when i need to add new line (store prev one, i need to change screen data structure)
-                    continue;
+                    // Removing last line and adding new one
+                    CharacterCell[] removedRow;
+                    removedRow = screen.removeFirst();
+                    System.out.println("Removed row: " + Arrays.toString(removedRow));
+                    screen.add(createEmptyRow());
                 } else {
-                    cursorColumnPos = 0;
+                    // Executes when moving row downward, when adding row - row stays the same
                     cursorRowPos++;
                 }
+                cursorColumnPos = 0;
+
             } else {
                 cursorColumnPos++;
             }
         }
+    }
+
+    private CharacterCell[] createEmptyRow() {
+        CharacterCell[] row = new CharacterCell[screenWidth];
+        for (int col = 0; col < screenWidth; col++) {
+            row[col] = new CharacterCell(' ', currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+        }
+        return row;
     }
 }

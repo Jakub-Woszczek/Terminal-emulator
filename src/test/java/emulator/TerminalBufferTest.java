@@ -60,4 +60,69 @@ class TerminalBufferTest {
         assertEquals(5, pos.getRow(), "Position should not have changed after failed update");
         assertEquals(5, pos.getCol(), "Position should not have changed after failed update");
     }
+
+    @Test
+    void shouldWriteText_AtCursorPosition() {
+        TerminalBuffer buffer = new TerminalBuffer(80, 24, 100);
+
+        buffer.writeText("Hi");
+
+        assertEquals('H', buffer.screen.getFirst()[0].getCharacter());
+        assertEquals('i', buffer.screen.getFirst()[1].getCharacter());
+    }
+
+    @Test
+    void shouldMoveCursor_AfterWritingText() {
+        TerminalBuffer buffer = new TerminalBuffer(80, 24, 100);
+
+        buffer.writeText("Hi");
+
+        assertEquals(0, buffer.getCursorPosition().getRow());
+        assertEquals(2, buffer.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldWrapToNextLine_WhenReachingEndOfRow() {
+        TerminalBuffer buffer = new TerminalBuffer(5, 24, 100);
+
+        buffer.writeText("AAAAA"); // fills row 0 completely
+
+        assertEquals(1, buffer.getCursorPosition().getRow());
+        assertEquals(0, buffer.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldScrollScreen_WhenWritingBeyondLastRow() {
+        TerminalBuffer buffer = new TerminalBuffer(5, 3, 100); // 3 rows, 5 cols
+
+        buffer.writeText("AAAAA"); // row 0
+        buffer.writeText("BBBBB"); // row 1
+        buffer.writeText("CCCCC"); // row 2 - last row, should scroll
+
+        // after scroll, row 0 should be B, row 1 C, row 2 empty
+        assertEquals('B', buffer.screen.get(0)[0].getCharacter());
+        assertEquals('C', buffer.screen.get(1)[0].getCharacter());
+        assertEquals(' ', buffer.screen.get(2)[0].getCharacter());
+    }
+
+    @Test
+    void shouldOverwriteExistingContent_WhenWritingAtSamePosition() {
+        TerminalBuffer buffer = new TerminalBuffer(80, 24, 100);
+
+        buffer.writeText("AAA");
+        buffer.setCursorPosition(0, 0);
+        buffer.writeText("B");
+
+        assertEquals('B', buffer.screen.getFirst()[0].getCharacter());
+        assertEquals('A', buffer.screen.getFirst()[1].getCharacter()); // untouched
+    }
+
+    @Test
+    void shouldKeepCursorOnLastRow_AfterScroll() {
+        TerminalBuffer buffer = new TerminalBuffer(5, 3, 100);
+
+        buffer.writeText("AAAAABBBBBCCCCC");
+
+        assertEquals(2, buffer.getCursorPosition().getRow()); // stays at last row
+    }
 }
