@@ -38,10 +38,16 @@ public class TerminalBuffer {
         for (int row = 0; row < screenHeight; row++) {
             StringBuilder line = new StringBuilder();
             for (int col = 0; col < screenWidth; col++) {
-                line.append(screen[row][col].getCharacter());
+                if (row == cursorRowPos && col == cursorColumnPos) {
+                    line.append('@'); // @ as cursor indicator
+                } else {
+                    line.append(screen[row][col].getCharacter());
+                }
             }
             System.out.println(line.toString());
         }
+
+        System.out.println("Under cursor: '" + screen[cursorRowPos][cursorColumnPos].getCharacter() + "'");
     }
 
     public Position getCursorPosition() {
@@ -57,5 +63,26 @@ public class TerminalBuffer {
         }
         cursorRowPos = row;
         cursorColumnPos = col;
+    }
+
+    public void writeText(String text) {
+        for (char c : text.toCharArray()) {
+            // add char where cursor is
+            CharacterCell cell = new CharacterCell(c,currentForegroundColour,currentBackgroundColour,currentStyleFlag);
+            screen[cursorRowPos][cursorColumnPos] = cell;
+
+            // Handling cursor to next line, (cursor is at the end of row)
+            if (cursorColumnPos == screenWidth - 1) {
+                if (cursorRowPos == screenHeight - 1) {
+                    // Case when i need to add new line (store prev one, i need to change screen data structure)
+                    continue;
+                } else {
+                    cursorColumnPos = 0;
+                    cursorRowPos++;
+                }
+            } else {
+                cursorColumnPos++;
+            }
+        }
     }
 }
