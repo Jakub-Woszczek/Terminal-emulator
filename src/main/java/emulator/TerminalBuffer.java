@@ -56,6 +56,9 @@ public class TerminalBuffer {
     }
 
     public void setCursorPosition(int row, int col) {
+        /*
+          Sets cursor position. Represents user clicking at a specific buffer location.
+         */
         if (row < 0 || row >= screenHeight || col < 0 || col >= screenWidth) {
             throw new CursorOutOfBoundsException(
                     "Cursor at (" + row + "," + col + ") is outside bounds: " +
@@ -66,29 +69,43 @@ public class TerminalBuffer {
         cursorColumnPos = col;
     }
 
+    public void moveCursor(CursorDirection direction) {
+        /*
+          Moves cursor one cell in given direction. Represents arrow key movement.
+         */
+        switch (direction) {
+            case UP    -> setCursorPosition(cursorRowPos - 1, cursorColumnPos);
+            case DOWN  -> setCursorPosition(cursorRowPos + 1, cursorColumnPos);
+            case LEFT  -> setCursorPosition(cursorRowPos, cursorColumnPos - 1);
+            case RIGHT -> setCursorPosition(cursorRowPos, cursorColumnPos + 1);
+        }
+    }
+
     public void writeText(String text) {
+        /*
+        Represents user pasting line of text.
+         */
         for (char c : text.toCharArray()) {
-            // add char where cursor is
-            CharacterCell cell = new CharacterCell(c,currentForegroundColour,currentBackgroundColour,currentStyleFlag);
-            screen.get(cursorRowPos)[cursorColumnPos] = cell;
+            writeChar(c);
+        }
+    }
 
-            // Handling cursor to next line, (cursor is at the end of row)
-            if (cursorColumnPos == screenWidth - 1) {
-                if (cursorRowPos == screenHeight - 1) {
-                    // Removing last line and adding new one
-                    CharacterCell[] removedRow;
-                    removedRow = screen.removeFirst();
-                    System.out.println("Removed row: " + Arrays.toString(removedRow));
-                    screen.add(createEmptyRow());
-                } else {
-                    // Executes when moving row downward, when adding row - row stays the same
-                    cursorRowPos++;
-                }
-                cursorColumnPos = 0;
+    public void writeChar(char c) {
+        /*
+        Represents user typing.
+         */
+        screen.get(cursorRowPos)[cursorColumnPos] = new CharacterCell(c, currentForegroundColour, currentBackgroundColour, currentStyleFlag);
 
+        if (cursorColumnPos == screenWidth - 1) {
+            if (cursorRowPos == screenHeight - 1) {
+                screen.removeFirst();
+                screen.add(createEmptyRow());
             } else {
-                cursorColumnPos++;
+                cursorRowPos++;
             }
+            cursorColumnPos = 0;
+        } else {
+            cursorColumnPos++;
         }
     }
 
