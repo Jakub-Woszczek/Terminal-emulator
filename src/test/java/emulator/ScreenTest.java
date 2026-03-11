@@ -10,6 +10,14 @@ class ScreenTest {
     }
 
     @Test
+    void shouldHaveCorrectSize_WhenInitialized() {
+        Screen screen = screen(80, 24);
+
+        assertEquals(24, screen.rows.size());
+        assertEquals(80, screen.rows.getFirst().length);
+    }
+
+    @Test
     void shouldReturnOrigin_WhenInitialized() {
         Screen screen = screen(80, 24);
 

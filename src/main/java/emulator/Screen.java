@@ -21,7 +21,7 @@ public class Screen extends TextGrid {
         this.cursorColumnPos = 0;
         this.rows = new ArrayList<>();
         for (int i = 0; i < height; i++) {
-            rows.add(createEmptyRow());
+            insertEmptyLine();
         }
     }
 
@@ -71,7 +71,7 @@ public class Screen extends TextGrid {
         if (cursorColumnPos == width - 1) {
             if (cursorRowPos == height - 1) {
                 CharacterCell[] evicted = rows.removeFirst();
-                rows.add(createEmptyRow());
+                insertEmptyLine();
                 cursorColumnPos = 0;
                 return evicted;
             } else {
@@ -82,14 +82,6 @@ public class Screen extends TextGrid {
             cursorColumnPos++;
         }
         return null;
-    }
-
-    private CharacterCell[] createEmptyRow() {
-        CharacterCell[] row = new CharacterCell[width];
-        for (int col = 0; col < width; col++) {
-            row[col] = new CharacterCell(' ', currentForegroundColour, currentBackgroundColour, currentStyleFlag);
-        }
-        return row;
     }
 
     public void render() {
@@ -109,6 +101,10 @@ public class Screen extends TextGrid {
     }
 
     public void insertEmptyLine() {
-
+        CharacterCell[] row = new CharacterCell[width];
+        for (int col = 0; col < width; col++) {
+            row[col] = new CharacterCell(' ', currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+        }
+        rows.add(row);
     }
 }
