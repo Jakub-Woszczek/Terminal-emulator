@@ -200,4 +200,45 @@ class ScreenTest {
         assertEquals('D', evicted2[3].getCharacter());
         assertEquals('E', evicted2[4].getCharacter());
     }
+
+    // ScreenTest - TextGrid methods via Screen
+    @Test
+    void shouldGetChar_FromScreen() {
+        Screen screen = screen(5, 3);
+        screen.writeText("AB");
+
+        assertEquals('A', screen.getChar(0, 0));
+        assertEquals('B', screen.getChar(0, 1));
+    }
+
+    @Test
+    void shouldGetAttributes_FromScreen() {
+        Screen screen = screen(5, 3);
+        screen.setAttributes(TerminalColour.RED, TerminalColour.BLUE, StyleFlag.BOLD);
+        screen.writeChar('A');
+
+        CellAttributes attrs = screen.getAttributes(0, 0);
+
+        assertEquals(TerminalColour.RED, attrs.getForegroundColour());
+        assertEquals(TerminalColour.BLUE, attrs.getBackgroundColour());
+        assertEquals(StyleFlag.BOLD, attrs.getStyleFlag());
+    }
+
+    @Test
+    void shouldGetLine_FromScreen() {
+        Screen screen = screen(5, 3);
+        screen.writeText("ABCDE");
+
+        assertEquals("ABCDE", screen.getLine(0));
+    }
+
+    @Test
+    void shouldGetAsString_FromScreen() {
+        Screen screen = screen(3, 3);
+        screen.writeText("ABC");
+        screen.setCursorPosition(1, 0);
+        screen.writeText("DEF");
+
+        assertEquals("ABC\nDEF\n   \n", screen.getAsString());
+    }
 }
