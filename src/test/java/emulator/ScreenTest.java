@@ -1,0 +1,134 @@
+package emulator;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ScreenTest {
+
+    private Screen screen(int width, int height) {
+        return new Screen(width, height, TerminalColour.WHITE, TerminalColour.BLACK, StyleFlag.CASUAL);
+    }
+
+    @Test
+    void shouldReturnOrigin_WhenInitialized() {
+        Screen screen = screen(80, 24);
+
+        Position pos = screen.getCursorPosition();
+
+        assertEquals(0, pos.getRow(), "Initial row should be 0");
+        assertEquals(0, pos.getCol(), "Initial column should be 0");
+    }
+
+    @Test
+    void shouldUpdatePosition_WhenMovingToValidCoordinates() {
+        Screen screen = screen(80, 24);
+
+        screen.setCursorPosition(10, 20);
+
+        assertEquals(10, screen.getCursorPosition().getRow());
+        assertEquals(20, screen.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldThrowException_WhenMovingOutOfBounds() {
+        Screen screen = screen(80, 24);
+
+        assertThrows(CursorOutOfBoundsException.class, () -> screen.setCursorPosition(25, 81));
+        assertThrows(CursorOutOfBoundsException.class, () -> screen.setCursorPosition(25, 70));
+        assertThrows(CursorOutOfBoundsException.class, () -> screen.setCursorPosition(24, 81));
+        assertThrows(CursorOutOfBoundsException.class, () -> screen.setCursorPosition(-1, 7));
+    }
+
+    @Test
+    void shouldKeepOldPosition_WhenNewPositionIsIncorrect() {
+        Screen screen = screen(80, 24);
+        screen.setCursorPosition(5, 5);
+
+        try { screen.setCursorPosition(-1, -1); } catch (CursorOutOfBoundsException _) {}
+
+        assertEquals(5, screen.getCursorPosition().getRow());
+        assertEquals(5, screen.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldWriteText_AtCursorPosition() {
+        Screen screen = screen(80, 24);
+
+        screen.writeText("Hi");
+
+        assertEquals('H', screen.rows.get(0)[0].getCharacter());
+        assertEquals('i', screen.rows.get(0)[1].getCharacter());
+    }
+
+    @Test
+    void shouldMoveCursor_AfterWritingText() {
+        Screen screen = screen(80, 24);
+
+        screen.writeText("Hi");
+
+        assertEquals(0, screen.getCursorPosition().getRow());
+        assertEquals(2, screen.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldWrapToNextLine_WhenReachingEndOfRow() {
+        Screen screen = screen(5, 24);
+
+        screen.writeText("AAAAA");
+
+        assertEquals(1, screen.getCursorPosition().getRow());
+        assertEquals(0, screen.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldScrollScreen_WhenWritingBeyondLastRow() {
+        Screen screen = screen(5, 3);
+
+        screen.writeText("AAAAA");
+        screen.writeText("BBBBB");
+        screen.writeText("CCCCC");
+
+        assertEquals('B', screen.rows.get(0)[0].getCharacter());
+        assertEquals('C', screen.rows.get(1)[0].getCharacter());
+        assertEquals(' ', screen.rows.get(2)[0].getCharacter());
+    }
+
+    @Test
+    void shouldOverwriteExistingContent_WhenWritingAtSamePosition() {
+        Screen screen = screen(80, 24);
+
+        screen.writeText("AAA");
+        screen.setCursorPosition(0, 0);
+        screen.writeText("B");
+
+        assertEquals('B', screen.rows.get(0)[0].getCharacter());
+        assertEquals('A', screen.rows.get(0)[1].getCharacter());
+    }
+
+    @Test
+    void shouldKeepCursorOnLastRow_AfterScroll() {
+        Screen screen = screen(5, 3);
+
+        screen.writeText("AAAAABBBBBCCCCC");
+
+        assertEquals(2, screen.getCursorPosition().getRow());
+    }
+
+    @Test
+    void shouldReturnEvictedRow_WhenScrolling() {
+        Screen screen1 = screen(5, 3);
+        Screen screen2 = screen(5, 1);
+
+        screen1.writeText("AAAAABBBBBCCCC");
+        CharacterCell[] evicted1 = screen1.writeChar('C');
+        screen2.writeText("ABCD");
+        CharacterCell[] evicted2 = screen2.writeChar('E');
+
+        assertNotNull(evicted1);
+        assertEquals('A', evicted2[0].getCharacter());
+        assertEquals('B', evicted2[1].getCharacter());
+        assertEquals('C', evicted2[2].getCharacter());
+        assertEquals('D', evicted2[3].getCharacter());
+        assertEquals('E', evicted2[4].getCharacter());
+    }
+}
