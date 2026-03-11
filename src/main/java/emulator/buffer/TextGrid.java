@@ -1,4 +1,7 @@
-package emulator;
+package emulator.buffer;
+
+import emulator.cell.CellAttributes;
+import emulator.cell.CharacterCell;
 
 import java.util.ArrayList;
 

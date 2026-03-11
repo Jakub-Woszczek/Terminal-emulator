@@ -1,4 +1,4 @@
-package emulator;
+package emulator.cursor;
 
 public class CursorOutOfBoundsException extends RuntimeException {
 

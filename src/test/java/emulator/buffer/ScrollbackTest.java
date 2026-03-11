@@ -1,5 +1,9 @@
-package emulator;
+package emulator.buffer;
 
+import emulator.cell.CellAttributes;
+import emulator.cell.CharacterCell;
+import emulator.cell.StyleFlag;
+import emulator.cell.TerminalColour;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

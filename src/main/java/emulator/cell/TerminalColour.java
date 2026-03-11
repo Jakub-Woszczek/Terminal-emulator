@@ -1,4 +1,4 @@
-package emulator;
+package emulator.cell;
 
 public enum TerminalColour {
     BLACK,

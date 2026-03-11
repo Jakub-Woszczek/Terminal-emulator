@@ -1,5 +1,7 @@
 package emulator;
 
+import emulator.buffer.TerminalBuffer;
+
 public class Main {
     public static void main(String[] args) {
         int screenWidth = 5;
