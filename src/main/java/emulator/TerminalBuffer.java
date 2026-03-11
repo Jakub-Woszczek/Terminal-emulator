@@ -29,8 +29,8 @@ public class TerminalBuffer {
 
     // --- Editing: cursor independent ---
     public void insertEmptyLine()                        { screen.insertEmptyLine(); }
-//    public void clearScreen()                            { screen.clear(); }
-//    public void clearScreenAndScrollback()               { screen.clear(); scrollback.clear(); }
+    public void clearScreen()                            { screen.clear(); }
+    public void clearScreenAndScrollback()               { screen.clear(); scrollback.clear(); }
 
     // --- Content Access: Screen ---
     public char getChar(int row, int col)                { return screen.getChar(row, col); }

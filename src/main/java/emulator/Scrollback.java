@@ -17,4 +17,8 @@ public class Scrollback extends TextGrid {
         }
         rows.add(line);
     }
+
+    public void clear() {
+        rows.clear();
+    }
 }

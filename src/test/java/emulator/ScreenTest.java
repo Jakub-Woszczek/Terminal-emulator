@@ -33,6 +33,31 @@ class ScreenTest {
         assertEquals('-', screen.rows.get(1)[4].getCharacter()); // last
     }
 
+    // ScreenTest
+    @Test
+    void shouldClearScreen_AndResetCursor() {
+        Screen screen = screen(5, 3);
+        screen.writeText("AAAAA");
+        screen.setCursorPosition(2, 3);
+
+        screen.clear();
+
+        assertEquals(' ', screen.rows.get(0)[0].getCharacter());
+        assertEquals(' ', screen.rows.get(2)[4].getCharacter());
+        assertEquals(0, screen.getCursorPosition().getRow());
+        assertEquals(0, screen.getCursorPosition().getCol());
+    }
+
+    @Test
+    void shouldKeepCorrectSize_AfterClear() {
+        Screen screen = screen(5, 3);
+
+        screen.clear();
+
+        assertEquals(3, screen.rows.size());
+        assertEquals(5, screen.rows.getFirst().length);
+    }
+
     @Test
     void shouldOverwriteExistingContent_WhenFillingLine() {
         Screen screen = screen(5, 3);

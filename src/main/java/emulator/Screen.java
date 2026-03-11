@@ -123,4 +123,13 @@ public class Screen extends TextGrid {
             rows.get(cursorRowPos)[col] = new CharacterCell(c, currentForegroundColour, currentBackgroundColour, currentStyleFlag);
         }
     }
+
+    public void clear() {
+        rows.clear();
+        for (int i = 0; i < height; i++) {
+            insertEmptyLine();
+        }
+        cursorRowPos = 0;
+        cursorColumnPos = 0;
+    }
 }
