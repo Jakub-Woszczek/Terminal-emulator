@@ -11,17 +11,9 @@ public class Main {
         terminalBuffer.render();
         terminalBuffer.writeText("Hello World");
         terminalBuffer.render();
-        terminalBuffer.writeText("Hello World");
+        terminalBuffer.setCursorPosition(1,1);
         terminalBuffer.render();
-        terminalBuffer.writeText("Hello World");
-        terminalBuffer.render();
-        terminalBuffer.writeText("Hello World");
-        terminalBuffer.render();
-        terminalBuffer.writeText("Hello World");
-        terminalBuffer.render();
-        terminalBuffer.writeText("Hello World");
-        terminalBuffer.render();
-        terminalBuffer.writeText("Hello World");
+        terminalBuffer.insertText("11111111111111111111");
         terminalBuffer.render();
     }
 }

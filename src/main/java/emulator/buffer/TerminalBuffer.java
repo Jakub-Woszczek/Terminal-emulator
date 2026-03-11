@@ -33,6 +33,7 @@ public class TerminalBuffer {
     }
     public void writeText(String text)                   { for (char c : text.toCharArray()) writeChar(c); }
     public void fillLine(char c)                         { screen.fillLine( c); }
+    public void insertText(String text)                  { screen.insertText(text); }
 
     // --- Editing: cursor independent ---
     public void insertEmptyLine()                        { screen.insertEmptyLine(); }

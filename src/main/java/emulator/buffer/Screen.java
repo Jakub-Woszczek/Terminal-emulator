@@ -85,6 +85,51 @@ public class Screen extends TextGrid {
         return null;
     }
 
+    /**
+     * Inserts char at cursor position, shifting existing content right.
+     * Existing content on the line from cursor onwards is preserved and appended after inserted text.
+     * Combined text wraps to next line if needed.
+     */
+    public void insertText(String text) {
+        int startRow = cursorRowPos;
+        int startCol = cursorColumnPos;
+
+        // Capture suffix
+        StringBuilder s2 = new StringBuilder();
+        CharacterCell[] currentRow = rows.get(startRow);
+        for (int col = startCol; col < width; col++) {
+            s2.append(currentRow[col].getCharacter());
+        }
+        for (int row = startRow + 1; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                s2.append(rows.get(row)[col].getCharacter());
+            }
+        }
+        String suffix = s2.toString().stripTrailing();
+
+        // Clear from cursor to end of screen
+        for (int col = startCol; col < width; col++) {
+            rows.get(startRow)[col] = new CharacterCell(' ', currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+        }
+        for (int row = startRow + 1; row < height; row++) {
+            for (int col = 0; col < width; col++) {
+                rows.get(row)[col] = new CharacterCell(' ', currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+            }
+        }
+
+        int targetRow = startRow + (startCol + text.length()) / width;
+        int targetCol = (startCol + text.length()) % width;
+
+        // Write combined
+        int evictions = 0;
+        for (char c : (text + suffix).toCharArray()) {
+            if (writeChar(c) != null) evictions++;
+        }
+
+        targetRow = Math.max(0, Math.min(targetRow - evictions, height - 1));
+        setCursorPosition(targetRow, targetCol);
+    }
+
     public void render() {
         for (int row = 0; row < height; row++) {
             StringBuilder line = new StringBuilder();
