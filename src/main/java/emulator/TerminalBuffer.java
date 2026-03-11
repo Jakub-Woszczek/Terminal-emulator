@@ -26,6 +26,7 @@ public class TerminalBuffer {
     }
     public void writeText(String text)                   { for (char c : text.toCharArray()) writeChar(c); }
     public void insertEmptyLine()                        { screen.insertEmptyLine(); }
+    public void fillLine(char c)                         { screen.fillLine( c); }
 //    public void clearScreen()                            { screen.clear(); }
 //    public void clearScreenAndScrollback()               { screen.clear(); scrollback.clear(); }
 //    public void fillLine(int row, char c)                { screen.fillLine(row, c); }

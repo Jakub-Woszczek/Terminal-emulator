@@ -22,6 +22,30 @@ class ScreenTest {
     }
 
     @Test
+    void shouldFillCurrentLine_WithGivenCharacter() {
+        Screen screen = screen(5, 3);
+        screen.setCursorPosition(1, 2); // cursor in middle of row 1
+
+        screen.fillLine('-');
+
+        assertEquals(1,screen.getCursorPosition().getRow()); // Cursor check
+        assertEquals('-', screen.rows.get(1)[0].getCharacter()); // first
+        assertEquals('-', screen.rows.get(1)[4].getCharacter()); // last
+    }
+
+    @Test
+    void shouldOverwriteExistingContent_WhenFillingLine() {
+        Screen screen = screen(5, 3);
+        screen.writeText("AAAAA"); // writes to row 0
+        screen.setCursorPosition(0, 0);
+
+        screen.fillLine('-');
+
+        assertEquals('-', screen.rows.getFirst()[0].getCharacter());
+        assertEquals('-', screen.rows.getFirst()[4].getCharacter());
+    }
+
+    @Test
     void shouldHaveCorrectSize_WhenInitialized() {
         Screen screen = screen(80, 24);
 

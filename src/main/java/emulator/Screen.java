@@ -116,6 +116,11 @@ public class Screen extends TextGrid {
 
     public CellAttributes getCurrentAttributes() {
         return new CellAttributes(currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+    }
 
+    public void fillLine(char c) {
+        for  (int col = 0; col < width; col++) {
+            rows.get(cursorRowPos)[col] = new CharacterCell(c, currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+        }
     }
 }
