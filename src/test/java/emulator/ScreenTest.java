@@ -10,6 +10,18 @@ class ScreenTest {
     }
 
     @Test
+    void shouldUpdateAttributes_WhenSet() {
+        Screen screen = screen(80, 24);
+
+        screen.setAttributes(TerminalColour.RED, TerminalColour.BLUE, StyleFlag.BOLD);
+
+        CellAttributes attrs = screen.getCurrentAttributes();
+        assertEquals(TerminalColour.RED, attrs.getForegroundColour());
+        assertEquals(TerminalColour.BLUE, attrs.getBackgroundColour());
+        assertEquals(StyleFlag.BOLD, attrs.getStyleFlag());
+    }
+
+    @Test
     void shouldHaveCorrectSize_WhenInitialized() {
         Screen screen = screen(80, 24);
 

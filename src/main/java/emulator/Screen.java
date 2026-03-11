@@ -107,4 +107,15 @@ public class Screen extends TextGrid {
         }
         rows.add(row);
     }
+
+    public void setAttributes(TerminalColour fg, TerminalColour bg, StyleFlag style) {
+        currentForegroundColour = fg;
+        currentBackgroundColour = bg;
+        currentStyleFlag = style;
+    }
+
+    public CellAttributes getCurrentAttributes() {
+        return new CellAttributes(currentForegroundColour, currentBackgroundColour, currentStyleFlag);
+
+    }
 }

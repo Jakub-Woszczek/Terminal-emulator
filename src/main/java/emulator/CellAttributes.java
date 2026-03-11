@@ -10,4 +10,13 @@ public class CellAttributes {
         this.backgroundColour = backgroundColour;
         this.styleFlag = styleFlag;
     }
+    public TerminalColour getForegroundColour() {
+        return foregroundColour;
+    }
+    public TerminalColour getBackgroundColour() {
+        return backgroundColour;
+    }
+    public StyleFlag getStyleFlag() {
+        return styleFlag;
+    }
 }

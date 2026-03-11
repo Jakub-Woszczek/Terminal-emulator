@@ -10,9 +10,9 @@ public class TerminalBuffer {
     }
 
     // --- Attributes ---
-//    public void setAttributes(TerminalColour fg, TerminalColour bg, StyleFlag style) {
-//        screen.setAttributes(fg, bg, style);
-//    }
+    public void setAttributes(TerminalColour fg, TerminalColour bg, StyleFlag style) {
+        screen.setAttributes(fg, bg, style);
+    }
 
     // --- Cursor ---
     public Position getCursorPosition()                  { return screen.getCursorPosition(); }
