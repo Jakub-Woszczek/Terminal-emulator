@@ -19,17 +19,18 @@ public class TerminalBuffer {
     public void setCursorPosition(int row, int col)      { screen.setCursorPosition(row, col); }
     public void moveCursor(CursorDirection direction)    { screen.moveCursor(direction); }
 
-    // --- Editing ---
+    // --- Editing: cursor dependent ---
     public void writeChar(char c) {
         CharacterCell[] evicted = screen.writeChar(c);
         if (evicted != null) scrollback.addLine(evicted);
     }
     public void writeText(String text)                   { for (char c : text.toCharArray()) writeChar(c); }
-    public void insertEmptyLine()                        { screen.insertEmptyLine(); }
     public void fillLine(char c)                         { screen.fillLine( c); }
+
+    // --- Editing: cursor independent ---
+    public void insertEmptyLine()                        { screen.insertEmptyLine(); }
 //    public void clearScreen()                            { screen.clear(); }
 //    public void clearScreenAndScrollback()               { screen.clear(); scrollback.clear(); }
-//    public void fillLine(int row, char c)                { screen.fillLine(row, c); }
 
     // --- Content Access: Screen ---
     public char getChar(int row, int col)                { return screen.getChar(row, col); }
