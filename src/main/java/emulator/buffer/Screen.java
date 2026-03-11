@@ -37,10 +37,10 @@ public class Screen extends TextGrid {
         return new Position(cursorRowPos, cursorColumnPos);
     }
 
+    /**
+    Sets cursor position. Represents user clicking at a specific buffer location.
+    */
     public void setCursorPosition(int row, int col) {
-        /*
-        Sets cursor position. Represents user clicking at a specific buffer location.
-         */
         if (row < 0 || row >= height || col < 0 || col >= width) {
             throw new CursorOutOfBoundsException(
                     "Cursor at (" + row + "," + col + ") is outside bounds: " + width + "x" + height
@@ -50,23 +50,16 @@ public class Screen extends TextGrid {
         cursorColumnPos = col;
     }
 
+    /**
+    Moves cursor one cell in given direction. Represents arrow key movement.
+     */
     public void moveCursor(CursorDirection direction) {
-        /*
-        Moves cursor one cell in given direction. Represents arrow key movement.
-         */
         switch (direction) {
             case UP    -> setCursorPosition(cursorRowPos - 1, cursorColumnPos);
             case DOWN  -> setCursorPosition(cursorRowPos + 1, cursorColumnPos);
             case LEFT  -> setCursorPosition(cursorRowPos, cursorColumnPos - 1);
             case RIGHT -> setCursorPosition(cursorRowPos, cursorColumnPos + 1);
         }
-    }
-
-    public void writeText(String text) {
-        /*
-        Represents user pasting line of text.
-         */
-        for (char c : text.toCharArray()) writeChar(c);
     }
 
     /**
@@ -99,13 +92,13 @@ public class Screen extends TextGrid {
                 if (row == cursorRowPos && col == cursorColumnPos) {
                     line.append('@'); // @ as cursor indicator
                 } else {
-                    line.append(rows.get(row)[col].getCharacter());
+                    line.append(getChar(row, col));
                 }
             }
             System.out.println(line.toString());
         }
 
-        System.out.println("Under cursor: '" + rows.get(cursorRowPos)[cursorColumnPos].getCharacter() + "'");
+        System.out.println("Under cursor: '" + getChar(cursorRowPos, cursorColumnPos) + "'");
     }
 
     public void insertEmptyLine() {

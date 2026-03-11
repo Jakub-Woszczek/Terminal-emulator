@@ -15,6 +15,10 @@ class ScreenTest {
         return new Screen(width, height, TerminalColour.WHITE, TerminalColour.BLACK, StyleFlag.CASUAL);
     }
 
+    private void writeText(Screen screen, String text) {
+        for (char c : text.toCharArray()) screen.writeChar(c);
+    }
+
     @Test
     void shouldUpdateAttributes_WhenSet() {
         Screen screen = screen(80, 24);
@@ -43,7 +47,7 @@ class ScreenTest {
     @Test
     void shouldClearScreen_AndResetCursor() {
         Screen screen = screen(5, 3);
-        screen.writeText("AAAAA");
+        writeText(screen,"AAAAA");
         screen.setCursorPosition(2, 3);
 
         screen.clear();
@@ -67,7 +71,7 @@ class ScreenTest {
     @Test
     void shouldOverwriteExistingContent_WhenFillingLine() {
         Screen screen = screen(5, 3);
-        screen.writeText("AAAAA"); // writes to row 0
+        writeText(screen,"AAAAA"); // writes to row 0
         screen.setCursorPosition(0, 0);
 
         screen.fillLine('-');
@@ -129,17 +133,17 @@ class ScreenTest {
     void shouldWriteText_AtCursorPosition() {
         Screen screen = screen(80, 24);
 
-        screen.writeText("Hi");
+        writeText(screen,"Hi");
 
-        assertEquals('H', screen.rows.get(0)[0].getCharacter());
-        assertEquals('i', screen.rows.get(0)[1].getCharacter());
+        assertEquals('H', screen.rows.getFirst()[0].getCharacter());
+        assertEquals('i', screen.rows.getFirst()[1].getCharacter());
     }
 
     @Test
     void shouldMoveCursor_AfterWritingText() {
         Screen screen = screen(80, 24);
 
-        screen.writeText("Hi");
+        writeText(screen,"Hi");
 
         assertEquals(0, screen.getCursorPosition().getRow());
         assertEquals(2, screen.getCursorPosition().getCol());
@@ -149,7 +153,7 @@ class ScreenTest {
     void shouldWrapToNextLine_WhenReachingEndOfRow() {
         Screen screen = screen(5, 24);
 
-        screen.writeText("AAAAA");
+        writeText(screen, "AAAAA");
 
         assertEquals(1, screen.getCursorPosition().getRow());
         assertEquals(0, screen.getCursorPosition().getCol());
@@ -159,32 +163,32 @@ class ScreenTest {
     void shouldScrollScreen_WhenWritingBeyondLastRow() {
         Screen screen = screen(5, 3);
 
-        screen.writeText("AAAAA");
-        screen.writeText("BBBBB");
-        screen.writeText("CCCCC");
+        writeText(screen, "AAAAA");
+        writeText(screen, "BBBBB");
+        writeText(screen, "CCCCC");
 
-        assertEquals('B', screen.rows.get(0)[0].getCharacter());
-        assertEquals('C', screen.rows.get(1)[0].getCharacter());
-        assertEquals(' ', screen.rows.get(2)[0].getCharacter());
+        assertEquals('B', screen.getChar(0, 0));
+        assertEquals('C', screen.getChar(1, 0));
+        assertEquals(' ', screen.getChar(2, 0));
     }
 
     @Test
     void shouldOverwriteExistingContent_WhenWritingAtSamePosition() {
         Screen screen = screen(80, 24);
 
-        screen.writeText("AAA");
+        writeText(screen, "AAA");
         screen.setCursorPosition(0, 0);
-        screen.writeText("B");
+        screen.writeChar('B');
 
-        assertEquals('B', screen.rows.get(0)[0].getCharacter());
-        assertEquals('A', screen.rows.get(0)[1].getCharacter());
+        assertEquals('B', screen.getChar(0, 0));
+        assertEquals('A', screen.getChar(0, 1));
     }
 
     @Test
     void shouldKeepCursorOnLastRow_AfterScroll() {
         Screen screen = screen(5, 3);
 
-        screen.writeText("AAAAABBBBBCCCCC");
+        writeText(screen, "AAAAABBBBBCCCCC");
 
         assertEquals(2, screen.getCursorPosition().getRow());
     }
@@ -194,9 +198,9 @@ class ScreenTest {
         Screen screen1 = screen(5, 3);
         Screen screen2 = screen(5, 1);
 
-        screen1.writeText("AAAAABBBBBCCCC");
+        writeText(screen1, "AAAAABBBBBCCCC");
         CharacterCell[] evicted1 = screen1.writeChar('C');
-        screen2.writeText("ABCD");
+        writeText(screen2, "ABCD");
         CharacterCell[] evicted2 = screen2.writeChar('E');
 
         assertNotNull(evicted1);
@@ -207,11 +211,10 @@ class ScreenTest {
         assertEquals('E', evicted2[4].getCharacter());
     }
 
-    // ScreenTest - TextGrid methods via Screen
     @Test
     void shouldGetChar_FromScreen() {
         Screen screen = screen(5, 3);
-        screen.writeText("AB");
+        writeText(screen, "AB");
 
         assertEquals('A', screen.getChar(0, 0));
         assertEquals('B', screen.getChar(0, 1));
@@ -233,7 +236,7 @@ class ScreenTest {
     @Test
     void shouldGetLine_FromScreen() {
         Screen screen = screen(5, 3);
-        screen.writeText("ABCDE");
+        writeText(screen, "ABCDE");
 
         assertEquals("ABCDE", screen.getLine(0));
     }
@@ -241,9 +244,9 @@ class ScreenTest {
     @Test
     void shouldGetAsString_FromScreen() {
         Screen screen = screen(3, 3);
-        screen.writeText("ABC");
+        writeText(screen, "ABC");
         screen.setCursorPosition(1, 0);
-        screen.writeText("DEF");
+        writeText(screen, "DEF");
 
         assertEquals("ABC\nDEF\n   \n", screen.getAsString());
     }
