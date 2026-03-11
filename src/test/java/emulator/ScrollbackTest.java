@@ -19,6 +19,16 @@ class ScrollbackTest {
 
     @Test
     void addLine() {
+        Scrollback scrollback = scrollback(5, 3);
+
+        scrollback.addLine(rowOf("AAAAA"));
+        scrollback.addLine(rowOf("BBBBB"));
+        scrollback.addLine(rowOf("CCCCC"));
+        scrollback.addLine(rowOf("DDDDD")); // should evict AAAAA
+
+        assertEquals(3, scrollback.rows.size());
+        assertEquals('B', scrollback.rows.get(0)[0].getCharacter()); // AAAAA evicted
+        assertEquals('D', scrollback.rows.get(2)[0].getCharacter()); // DDDDD is last
     }
 
     @Test
